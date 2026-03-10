@@ -1,23 +1,45 @@
-import logo from './logo.svg';
-import './App.css';
+import { useEffect, useState } from "react";
+import axios from "axios";
+import { useDispatch, useSelector } from "react-redux";
+import { addToCart, removeFromCart } from "./cartSlice";
 
 function App() {
+
+  const [products, setProducts] = useState([]);
+
+  const dispatch = useDispatch();
+  const cartItems = useSelector((state) => state.cart.items);
+
+  useEffect(() => {
+    axios
+      .get("https://fakestoreapi.com/products")
+      .then((res) => setProducts(res.data));
+  }, []);
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <div>
+
+      <h2>Products</h2>
+
+      {products.map((product) => (
+        <div key={product.id}>
+          {product.title} - ${product.price}
+          <button onClick={() => dispatch(addToCart(product))}>Add to Cart</button>
+        </div>
+      ))}
+
+      <hr />
+
+      <h2>Cart</h2>
+
+      {cartItems.map((item) => (
+        <div key={item.id}>
+          {item.title}
+
+          <button onClick={() => dispatch(removeFromCart(item.id))}>Delete</button>
+        </div>
+      ))}
+
     </div>
   );
 }
